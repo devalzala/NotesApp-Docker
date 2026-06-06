@@ -1,0 +1,39 @@
+services:
+
+  # ─────────────────────────────────────────
+  #  Backend — Node.js + Express (port 5000)
+  # ─────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: noteapp-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      - NODE_ENV=production
+    ports:
+      - "5000:5000"
+    networks:
+      - noteapp-network
+
+  # ─────────────────────────────────────────
+  #  Frontend — React/Vite → Nginx (port 80)
+  # ─────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: noteapp-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - noteapp-network
+
+networks:
+  noteapp-network:
+    driver: bridge
